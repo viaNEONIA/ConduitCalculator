@@ -1,4 +1,4 @@
-# Conduit Calculator v0.1
+# Conduit Calculator v0.2
 
 電気設備工事向け電線管サイズ概算計算PWA。
 
@@ -29,6 +29,12 @@
 ## テスト
 Node.jsで `node test.cjs` を実行すると、Excel保存済み結果・各種境界値・全ケーブル×8管種×2モード×2本数の11264ケースを確認します。
 追加の独立比較試験は `node tests/phase1.cjs` で実行できます。16代表条件、5,000混在条件、LibreOfficeで元Excel数式を再計算した5条件を確認します。
-Androidインストール・通信遮断時の動作および追加操作試験9項目は、2026-12-17のユーザー実機報告で合格しました。Microsoft Excelでの全条件比較、iOS実機は未確認です。
+v0.1のAndroidインストール・オフライン・追加操作試験（9項目）はユーザー報告で合格。v0.2の断面図は実機試験未実施。Microsoft Excelでの全条件比較、iOS実機は未確認です。
 - [Phase 1 検証報告](docs/PHASE1_TEST_REPORT.md)
 - [Android実機試験チェックリスト](docs/ANDROID_PHASE1_CHECKLIST.md)
+
+## v0.2：配管断面図（参考）
+計算結果の「配管断面図（参考）」を開くと、選定管の内径と収容物の外形を同一倍率で表示します。同一種類・サイズは番号・色ごとに集約し、本数も表示します。平形は矩形と外接円、CVTは外接円相当、空PF管は外径のみを表示します。最大80条の参考配置であり、未配置があっても配置不能を証明するものではありません。断面図は計算結果を変更せず、施工可否の判定にも使用しません。
+- `node tests/section.cjs`：200混在条件＋代表・境界ケース、座標・本数・非重複・描画呼出しを検証。
+- [Phase 2-A仕様と試験](docs/PHASE2A_SECTION.md)
+- [Phase 2-A Android実機チェックリスト](docs/ANDROID_PHASE2A_CHECKLIST.md)

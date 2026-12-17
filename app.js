@@ -37,6 +37,24 @@ $('pipeFilter').onchange=renderPipes;$('pipeList').onclick=e=>{let b=e.target.cl
 $('notesList').innerHTML=DATA.notes.slice(1).map(n=>'<li>'+esc(n)+'</li>').join('');
 document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-tab]').forEach(t=>{t.classList.toggle('active',t===b);t.setAttribute('aria-pressed',String(t===b));$(t.dataset.tab).hidden=t!==b;});if(b.dataset.tab==='cables')renderMaster();if(b.dataset.tab==='pipes')renderPipes();window.scrollTo(0,0);});
 const metric=(label,value)=>'<div><dt>'+esc(label)+'</dt><dd>'+esc(value)+'</dd></div>';
+function renderSection(){
+ if(!$('sectionView').open||!result)return;
+ const m=ConduitSection.createModel(result), canvas=$('sectionCanvas'), status=$('sectionStatus');
+ const shown=m.status==='complete'||m.status==='partial';
+ canvas.hidden=!m.pipeD;
+ if(m.pipeD)ConduitSection.draw(canvas,m);
+ else canvas.getContext('2d')?.clearRect(0,0,canvas.width,canvas.height);
+ canvas.setAttribute('aria-label',m.pipeName?m.pipeName+' 参考内径 '+fmt(m.pipeD)+' mm、外形の参考配置 '+m.placed.length+' / '+m.total+' 条':'選定管なし');
+ const messages={unavailable:'管が選定されていません。入力・計算条件を確認してください。',invalidDimensions:'マスタ寸法に不足または不整合があるため配置できません。',limit:'本数が'+ConduitSection.LIMIT+'条を超えるため、管内径と凡例のみ表示します。',complete:'参考配置 '+m.placed.length+' / '+m.total+' 条（通線性未確認）',partial:'参考配置 '+m.placed.length+' / '+m.total+' 条。未配置 '+(m.total-m.placed.length)+' 条。配置不可を意味するものではありません。'};
+ status.textContent=messages[m.status]+(m.pipeName?' / '+m.pipeName:'');
+ status.classList.toggle('section-caution',m.status!=='complete');
+ const drawn=new Map();for(const p of m.placed)drawn.set(p.group.id,(drawn.get(p.group.id)||0)+1);
+ $('sectionLegend').innerHTML=m.groups.map(g=>{
+  const shape=g.shape==='flat'?fmt(g.width)+' × '+fmt(g.height)+' mm（外接円 φ'+fmt(g.diameter)+'）':'φ'+fmt(g.diameter)+' mm'+(g.shape==='cvt'?'（外接円相当）':g.shape==='empty-pf'?'（空管外径）':'');
+  return '<div class="section-key"><span class="section-swatch" style="--swatch:'+g.color+'">'+g.index+'</span><span><strong>'+esc(g.name)+'</strong><small>'+esc(shape)+'</small></span><span class="section-count">'+(shown?(drawn.get(g.id)||0)+' / ':'')+g.qty+' 条</span></div>';
+ }).join('');
+}
+$('sectionView').addEventListener('toggle',renderSection);
 function update(){result=calculate(state,DATA);let r=result;
  r.lines.forEach((l,i)=>{let el=$('lineInfo'+i);el.parentElement.classList.toggle('invalid',!!l.invalid);if(l.empty){el.innerHTML='';return;}let c=l.cable;el.innerHTML=(l.invalid?'<strong style="color:#a34635">種類・本数を確認</strong>':('<span>1条 '+fmt(c[11])+' mm²</span><span>合計 '+fmt(l.area)+' mm²</span>'))+(c?'<span>外接円径 '+fmt(c[30])+' mm</span><button data-detail="'+esc(c[8])+'">仕様</button>':'');});
  $('outputLabel').textContent=r.high||state.pipe==='VU'?'計算上の管呼び':'推奨管呼び（参考）';
@@ -49,9 +67,9 @@ function update(){result=calculate(state,DATA);let r=result;
  $('warning').textContent=(r.high?'高充填は寸法比較のみ。外径公差、実配置・曲がり・通線性は未確認です。':state.pipe==='VU'?'VUは排水・通気用製品の参考内径。電線管用途への適合判定ではありません。':'概略選定用です。採用品の最小内径、施工条件、束の外接径、曲げ・延長・通線性を別途確認してください。')+(state.pipe==='VU'&&r.high?' VUの電線管用途適合も未確認です。':'');
  $('formula').innerHTML='<p>必要内径（占積率）＝ √(4 × 総収容面積 ÷ (π × 占積率))</p><p>標準：最大寸法 × 標準倍率と占積率から求めた径の大きい方。</p><p>高充填：面積径・単条外接円径・最大2径の和・3番目の径×(1＋2/√3) の最大値。数量を考慮します。</p><p>元Excelのマスタ順で、必要内径以上の最初の管を採用。</p>';
  $('pipeDetail').innerHTML=r.pipe?spec(DATA.pipes.headers,r.pipe):'<p>選定後に表示します。</p>';
- $('copy').disabled=r.required==null;save();
+ $('copy').disabled=r.required==null;save();renderSection();
 }
 $('copy').onclick=async()=>{let lines=['ケーブル配管サイズ算出（概略）','計算モード：'+(result.high?'高充填（検討用）':'標準'),'管種：'+state.pipe,...result.lines.filter(l=>l.cable&&!l.invalid).map(l=>name(l.cable)+' × '+l.qty),'管呼び：'+(result.pipe?.[1]||'該当サイズなし'),'必要内径：'+fmt(result.required)+' mm','選定管占積率：'+(result.fill==null?'—':fmt(result.fill*100)+'%'),'判定：'+result.status,$('warning').textContent];try{await navigator.clipboard.writeText(lines.join('\n'));toast('算出結果をコピーしました');}catch{let x=document.createElement('textarea');x.value=lines.join('\n');document.body.append(x);x.select();let ok=document.execCommand('copy');x.remove();toast(ok?'算出結果をコピーしました':'コピーできませんでした');}};
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();pendingInstall=e;$('install').hidden=false;});$('install').onclick=async()=>{if(pendingInstall){await pendingInstall.prompt();pendingInstall=null;$('install').hidden=true;}};window.addEventListener('appinstalled',()=>{$('install').hidden=true;});
-if('serviceWorker' in navigator && location.protocol!=='file:'){navigator.serviceWorker.register('./sw.js').then(()=>navigator.serviceWorker.ready).then(()=>$('offline').textContent='オフライン対応 • v0.1').catch(()=>$('offline').textContent='オフライン準備失敗');}else $('offline').textContent='ローカル試用 • v0.1';
+if('serviceWorker' in navigator && location.protocol!=='file:'){navigator.serviceWorker.register('./sw.js').then(()=>navigator.serviceWorker.ready).then(()=>$('offline').textContent='オフライン対応 • v0.2').catch(()=>$('offline').textContent='オフライン準備失敗');}else $('offline').textContent='ローカル試用 • v0.2';
 modeUI();renderRows();update();
