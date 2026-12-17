@@ -29,6 +29,6 @@
 ## テスト
 Node.jsで `node test.cjs` を実行すると、Excel保存済み結果・各種境界値・全ケーブル×8管種×2モード×2本数の11264ケースを確認します。
 追加の独立比較試験は `node tests/phase1.cjs` で実行できます。16代表条件、5,000混在条件、LibreOfficeで元Excel数式を再計算した5条件を確認します。
-Androidインストール・通信遮断時の動作は実機報告で合格。Microsoft Excelでの全条件比較、iOS実機、Android追加操作試験は未確認です。
+Androidインストール・通信遮断時の動作および追加操作試験9項目は、2026-12-17のユーザー実機報告で合格しました。Microsoft Excelでの全条件比較、iOS実機は未確認です。
 - [Phase 1 検証報告](docs/PHASE1_TEST_REPORT.md)
 - [Android実機試験チェックリスト](docs/ANDROID_PHASE1_CHECKLIST.md)

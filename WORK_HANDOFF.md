@@ -5,12 +5,13 @@
 - Node.js で計算試験11,264ケースおよび保存済みExcel計算例の照合済み。
 - GitHub Pages公開済み。Androidインストール・通信遮断時の動作はユーザー実機報告で合格。
 - Phase 1：全マスタ11,783セル一致。16代表条件と5,000混在条件の独立数式比較、LibreOffice再計算5条件すべて合格。
-- Microsoft Excelでの全条件比較、Android追加操作試験は未完了。
+- Phase 1-B：2026-12-17、Android追加操作試験9項目をユーザー実機報告で全件合格。
+- Microsoft Excelでの全条件比較、iOS実機、規程適合・メーカー資料の最新性確認は未完了。
 
 ## 次の優先事項
-1. Android追加操作試験（docs/ANDROID_PHASE1_CHECKLIST.md）。
-2. Phase 1検証結果（docs/PHASE1_TEST_REPORT.md）の確認、Microsoft Excelとの追加比較。
-3. マスタ改訂管理・履歴・計算書出力。
+1. Phase 2の機能と優先順位を決定する（マスタ改訂管理・計算履歴・計算書出力等）。
+2. 必要に応じてMicrosoft Excel実機との追加比較を実施する。
+3. 変更後はPhase 1の回帰試験を再実行する。
 
 ## 構成
 - index.html / style.css / app.js: UI
