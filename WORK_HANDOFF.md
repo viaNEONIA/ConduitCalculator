@@ -3,11 +3,13 @@
 ## 現状
 - v0.1: Excelから計算式・ケーブル352件・配管67件を移植。
 - Node.js で計算試験11,264ケースおよび保存済みExcel計算例の照合済み。
-- Excel全条件の再計算比較、実機UI・PWAインストール・オフライン動作は未確認。
+- GitHub Pages公開済み。Androidインストール・通信遮断時の動作はユーザー実機報告で合格。
+- Phase 1：全マスタ11,783セル一致。16代表条件と5,000混在条件の独立数式比較、LibreOffice再計算5条件すべて合格。
+- Microsoft Excelでの全条件比較、Android追加操作試験は未完了。
 
 ## 次の優先事項
-1. Android/PC実機試験（標準・高充填・検索・リセット・自動保存）。
-2. Excelとの代表条件および境界値の照合、計算根拠と警告の確認。
+1. Android追加操作試験（docs/ANDROID_PHASE1_CHECKLIST.md）。
+2. Phase 1検証結果（docs/PHASE1_TEST_REPORT.md）の確認、Microsoft Excelとの追加比較。
 3. マスタ改訂管理・履歴・計算書出力。
 
 ## 構成
@@ -16,5 +18,6 @@
 - data.js: 元Excel参考マスタ・注意事項
 - manifest.webmanifest / sw.js / icon-*.png: PWA
 - test.cjs: オフライン計算試験（node test.cjs）
+- tests/phase1.cjs: 独立数式実装と再計算結果の比較（node tests/phase1.cjs）
 
 元Excelは再現検証用に別途保持。マスタの一次資料自体の正確性は未検証。
